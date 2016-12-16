@@ -8,24 +8,28 @@ include(PlatformDefines)
 
 ##########################
 # Packages / Dependencies
+find_package(PROJ4 4)
+
 set(INCLUDE_ROOTS  
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
     
 set(${LIBNAME}_DEPEND_INCLUDE_DIRS
-    ${INCLUDE_ROOTS}
+    ${INCLUDE_ROOTS} 
+    ${PROJ4_INCLUDE_DIRS} ${PROJ4_DEPEND_INCLUDE_DIRS}
     CACHE INTERNAL
     "List of include dirs for the dependencies of ${LIBNAME}"    
 )
 list(REMOVE_DUPLICATES ${LIBNAME}_DEPEND_INCLUDE_DIRS)
 
 if(UNIX)
-    set(DEPENDENCIES m)
+    set(DEPENDENCIES m proj)
 endif(UNIX)
    
 
 set(${LIBNAME}_DEPEND_LIBRARIES
     ${DEPENDENCIES}
+    ${PROJ4_LIBRARIES} ${PROJ4_DEPEND_LIBRARIES}
     CACHE INTERNAL
     "List of libraries which are dependencies of ${LIBNAME}"    
 )
@@ -62,8 +66,9 @@ cache_internal_append_unique(PROJECT_EXPORT_LIBS
 
 #######################################
 # Create the library
-# This is boilerplate.  Any extra libs you want to link should be in the '..._DEPEND_...'
-# variables
+# This is boilerplate.  Any extra libs you want to link should be 
+# in the '..._DEPEND_...' variables
+
 include_directories(${${LIBNAME}_INCLUDE_DIRS} ${${LIBNAME}_DEPEND_INCLUDE_DIRS})
 add_library(${LIBNAME} ${SOURCES} ${PUBLIC_HEADERS})
 target_link_libraries(${LIBNAME} ${${LIBNAME}_DEPEND_LIBRARIES})
