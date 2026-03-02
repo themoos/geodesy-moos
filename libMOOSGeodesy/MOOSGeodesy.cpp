@@ -493,6 +493,13 @@ bool CMOOSGeodesy::UTM2LatLong(double dfX, double dfY, double& dfLat, double& df
         // first guess geodesic
         if (!LocalGrid2LatLong(dfx,dfy,dflat,dflon))
             return(false);
+            
+        // fix to segfault issue if you get diverging values (added by Supun on 2022-06-22)
+        if(isnan(dflat) || isnan(dflon)) {
+            dflat = 91;
+            dflon = 181;
+            return(false);
+        }
         
         // now convert latlong to UTM
         if (!LatLong2LocalUTM(dflat,dflon,dfnew_y,dfnew_x))
